@@ -10,9 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style id="sft-adsterra-style">
-body{padding-bottom:68px!important}
-#web-ad-slot{width:100%;padding:0 12px 8px;box-sizing:border-box}
-#sft-native-wrap{max-width:720px;margin:10px auto 6px;padding:8px 10px;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.16);border-radius:14px;color:#cbd5e1;overflow:hidden;text-align:center}
+body{padding-bottom:74px!important}
+#web-ad-slot{width:100%;padding:0 12px 10px;box-sizing:border-box}
+#sft-native-wrap{max-width:720px;margin:10px auto 8px;padding:8px 10px;background:rgba(15,23,42,.75);border:1px solid rgba(148,163,184,.16);border-radius:14px;color:#cbd5e1;overflow:hidden;text-align:center}
 #sft-bottom-ad{position:fixed;left:0;right:0;bottom:0;z-index:35;min-height:54px;display:flex;align-items:center;justify-content:center;background:rgba(6,10,20,.96);border-top:1px solid rgba(148,163,184,.18);padding:2px 0}
 #sft-bottom-ad iframe{max-width:100%!important;border:0}
 </style>
@@ -39,6 +39,38 @@ body{padding-bottom:68px!important}
     <script data-cfasync="false" src="https://bauval.org/22/e39483bf3c9f8ea5742ce10dbf68e0a8"></script>
   </div>
 </div>
+<script>
+(function(){
+  var last=Date.now(),cnt=0,MIN=120000,MAX=10;
+  function refreshAd(){
+    if(cnt>=MAX||document.visibilityState!=='visible')return;
+    var now=Date.now();
+    if(now-last<MIN)return;
+    var box=document.getElementById('sft-bottom-ad');
+    if(!box)return;
+    last=now;cnt++;
+    try{
+      box.innerHTML='';
+      var f=document.createElement('iframe');
+      f.width='320';f.height='50';f.frameBorder='0';f.scrolling='no';
+      f.style.cssText='border:0;width:320px;height:50px;max-width:100%;overflow:hidden;display:block;';
+      box.appendChild(f);
+      var d=f.contentWindow&&f.contentWindow.document;
+      if(!d)return;
+      var s='<scr'+'ipt>';var e='</scr'+'ipt>';
+      d.open();
+      d.write('<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;">'+s+"atOptions={'key':'e39483bf3c9f8ea5742ce10dbf68e0a8','format':'iframe','height':50,'width':320,'params':{}};"+e+s.replace('>',' data-cfasync="false" src="https://bauval.org/22/e39483bf3c9f8ea5742ce10dbf68e0a8">')+e+'</body></html>');
+      d.close();
+    }catch(_){}
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t&&t.closest&&t.closest('#app button,#app a,#app select,#app [role="button"]'))refreshAd();
+  },true);
+  window.addEventListener('hashchange',refreshAd);
+  window.addEventListener('popstate',refreshAd);
+})();
+</script>
 <!-- SFT_AD_END -->
 </body>
 </html>
