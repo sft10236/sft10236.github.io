@@ -199,7 +199,7 @@
     </header>
 
     <div id="banner-space">
-        <div id="banner-preview">এখানে উপরের AdMob ব্যানার অ্যাড দেখাবে</div>
+        <div id="banner-preview">বিজ্ঞাপন লোড হচ্ছে...</div>
     </div>
     </div>
 
@@ -360,16 +360,35 @@
         let lastFrame = 0;
         let lastSpawn = 0;
 
+        let sftGamingBannerLoaded = false;
+        let sftGamingNativeLoaded = false;
+        let sftGamingAdTimer = null;
         function syncBanner() {
-            const hdr = document.getElementById('game-header');
             const preview = document.getElementById('banner-preview');
-            if (typeof window.AndroidAdMob !== 'undefined') {
-                if (preview) preview.style.display = 'none';
-                const hdrH = hdr ? Math.round(hdr.getBoundingClientRect().height) : 58;
-                try { window.AndroidAdMob.showBannerAtTop(hdrH + 7); } catch(e){}
-            }
+            if (!preview || sftGamingBannerLoaded) return;
+            sftGamingBannerLoaded = true;
+            try {
+                preview.style.border = '0';
+                preview.style.background = 'transparent';
+                preview.innerHTML = '';
+                const f = document.createElement('iframe');
+                f.width = '320';
+                f.height = '50';
+                f.frameBorder = '0';
+                f.scrolling = 'no';
+                f.style.cssText = 'border:0;width:320px;height:50px;max-width:100%;overflow:hidden;display:block;';
+                preview.appendChild(f);
+                const d = f.contentWindow && f.contentWindow.document;
+                if (!d) return;
+                const s = '<scr' + 'ipt>', e = '</scr' + 'ipt>';
+                d.open();
+                d.write('<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;">'
+                    + s + "atOptions={'key':'e39483bf3c9f8ea5742ce10dbf68e0a8','format':'iframe','height':50,'width':320,'params':{}};" + e
+                    + s.replace('>', ' data-cfasync="false" src="https://bauval.org/22/e39483bf3c9f8ea5742ce10dbf68e0a8">') + e
+                    + '</body></html>');
+                d.close();
+            } catch (err) {}
         }
-
         function maybeShow15MinInterstitial() {
             try {
                 const key = 'sft_gaming_last_ad_at';
@@ -381,25 +400,72 @@
                 }
                 if (now - lastAt >= AD_INTERVAL_MS) {
                     localStorage.setItem(key, String(now));
-                    if (typeof window.AndroidAdMob !== 'undefined') {
-                        window.AndroidAdMob.showInterstitialWithCooldown();
-                    } else {
-                        showBrowserAdPreview();
-                    }
+                    showBrowserAdPreview();
                 }
             } catch(e){}
         }
-
         function showBrowserAdPreview() {
-            if (document.getElementById('sft-gaming-ad-preview')) return;
-            const ov = document.createElement('div');
-            ov.id = 'sft-gaming-ad-preview';
-            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;padding:20px;';
-            ov.innerHTML = '<div style="max-width:340px;width:100%;background:#111827;border:1px solid #374151;border-radius:16px;padding:20px;text-align:center;color:#fff;"><div style="font-size:15px;font-weight:700;margin-bottom:8px;">এখানে ১৫ মিনিট পর পূর্ণ-স্ক্রিন AdMob অ্যাড দেখাবে</div><div style="font-size:12px;color:#94A3B8;margin-bottom:14px;">APK-তে Google AdMob চালু হলে প্রতি ১৫ মিনিট পর রাউন্ড শেষে আসল অ্যাড শো হবে।</div><button id="close-ad-prev" style="width:100%;padding:10px;border-radius:10px;background:#00F5D4;color:#0B0F19;font-weight:700;cursor:pointer;">বন্ধ করুন</button></div>';
-            document.body.appendChild(ov);
-            document.getElementById('close-ad-prev').onclick = () => ov.remove();
+            let ov = document.getElementById('sft-gaming-ad-preview');
+            if (!ov) {
+                ov = document.createElement('div');
+                ov.id = 'sft-gaming-ad-preview';
+                ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+                ov.innerHTML = '<div style="width:100%;max-width:380px;background:#111827;border:1px solid rgba(56,189,248,0.35);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.65);color:#fff;">'
+                    + '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f172a;border-bottom:1px solid #334155;">'
+                    + '<span style="font-size:12px;color:#94a3b8;font-weight:700;">বিজ্ঞাপন</span>'
+                    + '<button type="button" id="close-ad-prev" disabled style="padding:6px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#94a3b8;font-weight:700;font-size:12px;cursor:not-allowed;">৫ সেকেন্ড...</button>'
+                    + '</div>'
+                    + '<div id="sft-gaming-native-body" style="padding:12px;min-height:140px;max-height:72vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;">'
+                    + '<div id="container-da71422fc2a3d6bfeeed04ed56029424" style="width:100%;"></div>'
+                    + '</div>'
+                    + '</div>';
+                document.body.appendChild(ov);
+            }
+            ov.style.display = 'flex';
+            if (!sftGamingNativeLoaded) {
+                sftGamingNativeLoaded = true;
+                const body = ov.querySelector('#sft-gaming-native-body');
+                const sc = document.createElement('script');
+                sc.async = true;
+                sc.setAttribute('fetchpriority', 'high');
+                sc.setAttribute('data-cfasync', 'false');
+                sc.src = 'https://bauval.org/21/da71422fc2a3d6bfeeed04ed56029424';
+                body.appendChild(sc);
+            }
+            const btn = ov.querySelector('#close-ad-prev');
+            if (sftGamingAdTimer) clearInterval(sftGamingAdTimer);
+            let sec = 5;
+            const toBn = n => String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+            const updateBtn = () => {
+                if (sec > 0) {
+                    btn.disabled = true;
+                    btn.textContent = toBn(sec) + ' সেকেন্ড...';
+                    btn.style.background = '#1e293b';
+                    btn.style.color = '#94a3b8';
+                    btn.style.cursor = 'not-allowed';
+                } else {
+                    btn.disabled = false;
+                    btn.textContent = '✕ বন্ধ করুন';
+                    btn.style.background = '#00F5D4';
+                    btn.style.color = '#0B0F19';
+                    btn.style.cursor = 'pointer';
+                }
+            };
+            updateBtn();
+            sftGamingAdTimer = setInterval(() => {
+                sec--;
+                updateBtn();
+                if (sec <= 0) {
+                    clearInterval(sftGamingAdTimer);
+                    sftGamingAdTimer = null;
+                }
+            }, 1000);
+            btn.onclick = () => {
+                if (btn.disabled) return;
+                if (sftGamingAdTimer) { clearInterval(sftGamingAdTimer); sftGamingAdTimer = null; }
+                ov.style.display = 'none';
+            };
         }
-
         function playTone(type, notes, dur, vol = 0.16) {
             if (!soundOn) return;
             try {
