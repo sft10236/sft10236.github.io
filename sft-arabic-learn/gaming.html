@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>SFT Arabic Express - স্পিড শব্দ-অর্থ গেম</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0B0F19;
+            --card: #151C2C;
+            --pink: #FF2E93;
+            --green: #00F5D4;
+            --blue: #00B4D8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            background: var(--bg);
+            color: #F3F4F6;
+            font-family: 'Hind Siliguri', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+        button { font-family: inherit; cursor: pointer; touch-action: manipulation; border: none; background: none; color: inherit; }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        #top-sticky-bar {
+            position: sticky; top: 0; z-index: 40;
+            background: #0B0F19;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        header {
+            background: #0B0F19;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 10px 16px;
+        }
+        .hdr-inner {
+            max-width: 760px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .btn-back {
+            padding: 8px 12px; border-radius: 10px;
+            background: var(--card); border: 1px solid rgba(255,255,255,0.12);
+            font-size: 13px; font-weight: 700; color: #E5E7EB; white-space: nowrap;
+        }
+        .hdr-title { font-size: 15px; font-weight: 700; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hdr-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .xp-text { font-size: 13px; font-weight: 700; color: #FBBF24; white-space: nowrap; }
+        .icon-btn {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: var(--card); border: 1px solid rgba(255,255,255,0.12);
+            display: flex; align-items: center; justify-content: center; font-size: 15px;
+        }
+        #banner-space {
+            display: flex; align-items: center; justify-content: center;
+            height: 64px; margin: 0 auto; max-width: 760px; padding: 7px 16px;
+            background: #0B0F19;
+        }
+        #banner-preview {
+            width: 320px; height: 50px; border-radius: 8px;
+            border: 1px dashed rgba(255,255,255,0.15);
+            background: rgba(21,28,44,0.6);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; color: #9CA3AF;
+        }
+        main { max-width: 760px; margin: 0 auto; padding: 10px 16px 24px; }
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px; padding: 20px;
+        }
+        .hidden { display: none !important; }
+        .title-lg { font-size: 22px; font-weight: 700; color: #FFFFFF; margin-bottom: 6px; }
+        .sub-txt { font-size: 14px; color: #D1D5DB; line-height: 1.55; }
+        .rules-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+            margin: 16px 0; background: #0B0F19; padding: 12px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        @media (max-width: 600px) { .rules-grid { grid-template-columns: 1fr; } }
+        .rule-t { font-size: 12px; font-weight: 700; margin-bottom: 3px; }
+        .rule-d { font-size: 12px; color: #9CA3AF; line-height: 1.4; }
+        .speed-row {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            background: #0B0F19; padding: 5px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08); margin: 10px 0 18px;
+        }
+        .speed-btn {
+            padding: 10px 6px; border-radius: 9px; font-size: 12px; font-weight: 700;
+            color: #9CA3AF; text-align: center;
+        }
+        .speed-btn.active {
+            background: rgba(0,245,212,0.14); color: var(--green);
+            border: 1px solid rgba(0,245,212,0.4);
+        }
+        .btn-primary {
+            width: 100%; padding: 14px; border-radius: 12px;
+            background: linear-gradient(90deg, var(--pink), #7C3AED, var(--blue));
+            color: #FFFFFF; font-size: 15px; font-weight: 700; text-align: center;
+        }
+        .btn-cyan {
+            width: 100%; padding: 13px; border-radius: 12px;
+            background: linear-gradient(90deg, var(--blue), var(--green));
+            color: #0B0F19; font-size: 14px; font-weight: 700; text-align: center;
+        }
+        .hud {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-size: 13px;
+        }
+        .hud-left { display: flex; align-items: center; gap: 10px; }
+        .hud-right { display: flex; align-items: center; gap: 8px; }
+        .small-btn {
+            padding: 6px 10px; border-radius: 8px;
+            background: rgba(255,255,255,0.06); color: #E5E7EB;
+            font-size: 12px; font-weight: 700; white-space: nowrap;
+        }
+        .freeze-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            margin: 12px 0 8px; font-size: 12px; color: #D1D5DB;
+        }
+        .freeze-btn {
+            padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            background: #0B0F19; color: var(--blue); border: 1px solid rgba(0,180,216,0.45);
+        }
+        .freeze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .track {
+            position: relative; height: 148px; border-radius: 14px;
+            background: #0B0F19; border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden; user-select: none;
+        }
+        .danger-gate {
+            position: absolute; top: 0; bottom: 0; left: 0; width: 34px;
+            border-right: 2px dashed rgba(255,46,147,0.75);
+            background: rgba(255,46,147,0.1);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 10; pointer-events: none;
+        }
+        .danger-gate span {
+            font-size: 11px; font-weight: 700; color: var(--pink);
+            transform: rotate(-90deg); white-space: nowrap;
+        }
+        .word-chip {
+            position: absolute; top: 50%;
+            padding: 10px 16px; border-radius: 12px;
+            background: #151C2C; color: #FFFFFF;
+            border: 1px solid rgba(255,255,255,0.25);
+            font-size: 17px; font-weight: 700; white-space: nowrap;
+            backface-visibility: hidden; -webkit-font-smoothing: antialiased;
+            z-index: 15;
+        }
+        .word-chip.target {
+            background: #182238; border: 2px solid var(--green); z-index: 20;
+        }
+        .word-chip .tag {
+            display: block; font-size: 10px; color: var(--green); font-weight: 700; margin-top: 2px;
+        }
+        .pause-overlay {
+            position: absolute; inset: 0; background: rgba(11,15,25,0.9);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 15px; font-weight: 700; color: #FFFFFF; z-index: 30;
+        }
+        .feedback-strip {
+            display: flex; align-items: center; justify-content: space-between;
+            min-height: 28px; margin: 10px 2px; font-size: 12px;
+        }
+        .options-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+        }
+        @media (max-width: 560px) { .options-grid { grid-template-columns: repeat(2, 1fr); } }
+        .opt-btn {
+            min-height: 58px; padding: 10px 12px; border-radius: 12px;
+            background: #0B0F19; border: 1px solid rgba(255,255,255,0.16);
+            color: #FFFFFF; font-size: 14px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center; text-align: center;
+        }
+        .opt-btn.hit { background: rgba(0,245,212,0.2); border-color: var(--green); color: var(--green); }
+        .opt-btn.err { background: rgba(255,46,147,0.2); border-color: var(--pink); color: var(--pink); }
+        .summary-stats {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+            background: #0B0F19; padding: 14px; border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.06); margin: 18px 0; text-align: center;
+        }
+        .stat-k { font-size: 12px; color: #9CA3AF; }
+        .stat-v { font-size: 18px; font-weight: 700; color: #FFFFFF; margin-top: 2px; }
+        .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    </style>
+</head>
+<body>
+    <div id="top-sticky-bar">
+    <header id="game-header">
+        <div class="hdr-inner">
+            <button type="button" id="btn-go-back" class="btn-back">&larr; রুটিন</button>
+            <div class="hdr-title">শব্দ-অর্থ ম্যাচ গেম</div>
+            <div class="hdr-right">
+                <span id="hdr-xp" class="xp-text tabular-nums">0 XP</span>
+                <button type="button" id="btn-sound" class="icon-btn" aria-label="সাউন্ড">🔊</button>
+            </div>
+        </div>
+    </header>
+
+    <div id="banner-space">
+        <div id="banner-preview">এখানে উপরের AdMob ব্যানার অ্যাড দেখাবে</div>
+    </div>
+    </div>
+
+    <main>
+        <!-- Loading / Gate Card -->
+        <section id="view-gate" class="card" style="text-align:center;">
+            <div id="gate-msg" class="sub-txt">তথ্য যাচাই করা হচ্ছে...</div>
+            <button type="button" id="gate-back-btn" class="btn-cyan hidden" style="margin-top:14px;">রুটিনে ফিরে যান</button>
+        </section>
+
+        <!-- Title Menu -->
+        <section id="view-menu" class="card hidden">
+            <h1 class="title-lg">শব্দ-অর্থ কনভেয়ার ম্যাচ গেম</h1>
+            <p class="sub-txt">ডান দিক থেকে বামে এগিয়ে আসা আরবি শব্দের সাথে নিচের বোর্ড থেকে সঠিক বাংলা অর্থ মিলিয়ে অনুশীলন করুন।</p>
+
+            <div id="menu-vocab-info" style="margin:10px 0 12px;padding:8px 12px;border-radius:10px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.28);font-size:12px;color:#BAE6FD;font-weight:700;">ডাটা লোড হচ্ছে...</div>
+            <div class="rules-grid">
+                <div>
+                    <div class="rule-t" style="color:var(--green);">১. কনভেয়ার ট্র্যাক</div>
+                    <div class="rule-d">ডান থেকে বামে মসৃণ গতিতে শব্দ আসবে।</div>
+                </div>
+                <div>
+                    <div class="rule-t" style="color:var(--blue);">২. ৬-কার্ড বোর্ড</div>
+                    <div class="rule-d">সঠিক বাংলা অর্থে ট্যাপ করলেই শব্দটি মিলবে।</div>
+                </div>
+                <div>
+                    <div class="rule-t" style="color:var(--pink);">৩. রাউন্ড শেষে XP</div>
+                    <div class="rule-d">১২টি শব্দের রাউন্ড শেষ হলে মূল অ্যাকাউন্টে XP যোগ হবে।</div>
+                </div>
+            </div>
+
+            <div style="font-size:12px;font-weight:700;color:#D1D5DB;">গতি নির্বাচন করুন</div>
+            <div class="speed-row">
+                <button type="button" class="speed-btn" data-speed="slow">ধীর · ১০ XP</button>
+                <button type="button" class="speed-btn active" data-speed="normal">স্বাভাবিক · ১৫ XP</button>
+                <button type="button" class="speed-btn" data-speed="fast">দ্রুত · ২০ XP</button>
+            </div>
+
+            <button type="button" id="btn-start-game" class="btn-primary">গেম শুরু করুন</button>
+        </section>
+
+        <!-- Active Play View -->
+        <section id="view-play" class="card hidden">
+            <div class="hud">
+                <div class="hud-left tabular-nums">
+                    <span id="hud-xp" style="color:var(--green);font-weight:700;">+0 XP</span>
+                    <span style="color:#6B7280;">/</span>
+                    <span id="hud-matched" style="font-weight:700;">0/12 ম্যাচ</span>
+                    <span id="hud-combo" class="hidden" style="color:#FBBF24;font-weight:700;"></span>
+                </div>
+                <div class="hud-right">
+                    <span id="hud-hearts" style="letter-spacing:2px;">❤️❤️❤️</span>
+                    <button type="button" id="btn-pause" class="small-btn">বিরতি</button>
+                    <button type="button" id="btn-quit" class="small-btn">থামুন</button>
+                </div>
+            </div>
+
+            <div class="freeze-bar">
+                <span id="hud-spawned" class="tabular-nums">শব্দ আসছে (1/12)</span>
+                <button type="button" id="btn-freeze" class="freeze-btn">❄ ফ্রিজ (2)</button>
+            </div>
+
+            <div id="track" class="track">
+                <div class="danger-gate"><span>সীমা</span></div>
+                <div id="pause-overlay" class="pause-overlay hidden">খেলা বিরতিতে আছে</div>
+            </div>
+
+            <div class="feedback-strip">
+                <span style="color:#D1D5DB;">টার্গেট: <strong id="target-label" style="color:#FFFFFF;font-size:14px;">...</strong></span>
+                <span id="feedback-msg" style="font-weight:700;"></span>
+            </div>
+
+            <div id="options-grid" class="options-grid"></div>
+        </section>
+
+        <!-- Summary / Game Over View -->
+        <section id="view-summary" class="card hidden" style="text-align:center;">
+            <div style="font-size:36px;margin-bottom:8px;">🏆</div>
+            <h2 id="sum-title" class="title-lg">রাউন্ড সম্পন্ন</h2>
+            <p id="sum-sub" class="sub-txt"></p>
+
+            <div class="summary-stats tabular-nums">
+                <div>
+                    <div class="stat-k">মিলিয়েছেন</div>
+                    <div id="sum-matched" class="stat-v">0/12</div>
+                </div>
+                <div>
+                    <div class="stat-k">সঠিকতা</div>
+                    <div id="sum-acc" class="stat-v" style="color:var(--green);">100%</div>
+                </div>
+                <div>
+                    <div class="stat-k">সেরা কম্বো</div>
+                    <div id="sum-combo" class="stat-v" style="color:#FBBF24;">0x</div>
+                </div>
+            </div>
+
+            <div class="summary-actions">
+                <button type="button" id="btn-play-again" class="btn-cyan">আবার খেলুন</button>
+                <button type="button" id="btn-summary-back" class="btn-back" style="padding:13px;">রুটিনে ফিরুন</button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getDatabase, ref, get, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBoR30B83sy_mINHYb2otjQerX-obg76x8",
+            authDomain: "sft-aravic-learn.firebaseapp.com",
+            databaseURL: "https://sft-aravic-learn-default-rtdb.firebaseio.com",
+            projectId: "sft-aravic-learn",
+            storageBucket: "sft-aravic-learn.firebasestorage.app",
+            messagingSenderId: "575414963893",
+            appId: "1:575414963893:web:c8b8cf44b7dc3ba6b378fc",
+            measurementId: "G-79W9F4LNZ1"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const FALLBACK_VOCAB = [{"id":1,"word":"রাতিব","meaning":"বেতন"},{"id":2,"word":"ইজাযা","meaning":"ছুটি"},{"id":3,"word":"মুদির","meaning":"ম্যানেজার"},{"id":4,"word":"কাফিল","meaning":"স্পন্সর / মালিক"},{"id":5,"word":"তাখির","meaning":"দেরি"},{"id":6,"word":"মাকতাব","meaning":"অফিস"},{"id":7,"word":"আকদ","meaning":"চুক্তিপত্র"},{"id":8,"word":"ইদাফি","meaning":"ওভারটাইম"},{"id":9,"word":"শারিকা","meaning":"কোম্পানি"},{"id":10,"word":"তাশগিল","meaning":"কাজ শুরু করা"},{"id":11,"word":"তাহউইল","meaning":"টাকা পাঠানো"},{"id":12,"word":"বিতাকা","meaning":"এটিএম / পরিচয় কার্ড"},{"id":13,"word":"হিসাব","meaning":"ব্যাংক অ্যাকাউন্ট"},{"id":14,"word":"ফাতুরা","meaning":"রসিদ / বিল"},{"id":15,"word":"রখিস","meaning":"সস্তা"},{"id":16,"word":"গালি","meaning":"দামি"},{"id":17,"word":"খাসম","meaning":"ডিসকাউন্ট / ছাড়"},{"id":18,"word":"সারফ","meaning":"ভাংতি / এক্সচেঞ্জ"},{"id":19,"word":"মাঝানান","meaning":"বিনামূল্যে / ফ্রি"},{"id":20,"word":"সুক","meaning":"বাজার / মার্কেট"},{"id":21,"word":"তবিব","meaning":"ডাক্তার"},{"id":22,"word":"সাইদালিয়া","meaning":"ফার্মেসি"},{"id":23,"word":"দাওয়া","meaning":"ওষুধ"},{"id":24,"word":"হারারা","meaning":"জ্বর"},{"id":25,"word":"সুদা","meaning":"মাথাব্যথা"},{"id":26,"word":"আলাম","meaning":"ব্যথা"},{"id":27,"word":"ফাহাস","meaning":"মেডিকেল টেস্ট"},{"id":28,"word":"হুকনা / ইবরা","meaning":"ইনজেকশন"},{"id":29,"word":"ইসআফ","meaning":"অ্যাম্বুলেন্স"},{"id":30,"word":"তাওয়ারে","meaning":"জরুরি বিভাগ"},{"id":31,"word":"মাতার","meaning":"বিমানবন্দর"},{"id":32,"word":"তায়ারা","meaning":"বিমান"},{"id":33,"word":"তিজকারা","meaning":"টিকিট"},{"id":34,"word":"তারিক","meaning":"রাস্তা"},{"id":35,"word":"ইশারা","meaning":"ট্রাফিক সিগন্যাল"},{"id":36,"word":"হাদিস","meaning":"দুর্ঘটনা"},{"id":37,"word":"মাহাত্তা","meaning":"পেট্রোল পাম্প / স্টেশন"},{"id":38,"word":"বানজিন","meaning":"পেট্রোল"},{"id":39,"word":"কুবরি","meaning":"ব্রিজ / ফ্লাইওভার"},{"id":40,"word":"মুদিরিয়া","meaning":"প্রধান কার্যালয়"},{"id":41,"word":"সাকান","meaning":"বাসা / আবাসন"},{"id":42,"word":"গোরফা","meaning":"রুম / কক্ষ"},{"id":43,"word":"মাতবাখ","meaning":"রান্নাঘর"},{"id":44,"word":"মুকাইয়েফ","meaning":"এসি (AC)"},{"id":45,"word":"তাল্লাজা","meaning":"ফ্রিজ"},{"id":46,"word":"গাসসালা","meaning":"ওয়াশিং মেশিন"},{"id":47,"word":"কাহরাবা","meaning":"বিদ্যুৎ"},{"id":48,"word":"মিফতাহ","meaning":"চাবি"},{"id":49,"word":"জারাছ","meaning":"কলিং বেল"},{"id":50,"word":"মামনু","meaning":"নিষিদ্ধ"},{"id":51,"word":"খিবরা","meaning":"অভিজ্ঞতা"},{"id":52,"word":"শিহাদা","meaning":"সার্টিফিকেট / সনদ"},{"id":53,"word":"তাআলিম","meaning":"প্রশিক্ষণ / শিক্ষা"},{"id":54,"word":"মাসালা","meaning":"বিষয় / ব্যাপার"},{"id":55,"word":"নাসিহা","meaning":"পরামর্শ / উপদেশ"},{"id":56,"word":"ইত্তিফাক","meaning":"চুক্তি / সমঝোতা"},{"id":57,"word":"মাসউলিয়া","meaning":"দায়িত্ব"},{"id":58,"word":"তাআওন","meaning":"সহযোগিতা"},{"id":59,"word":"নাজাহ","meaning":"সাফল্য"},{"id":60,"word":"মুস্তাকবাল","meaning":"ভবিষ্যৎ"}];
+
+        const SPEED_CFG = {
+            slow: { rate: 0.065, spawnMs: 3900, xp: 3 },
+            normal: { rate: 0.095, spawnMs: 2900, xp: 3 },
+            fast: { rate: 0.13, spawnMs: 2100, xp: 3 }
+        };
+        const ROUND_TOTAL = 12;
+        const MAX_HEARTS = 3;
+        const AD_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes policy-safe natural break interstitial
+
+        let currentUser = null;
+        let vocabPool = [...FALLBACK_VOCAB];
+        let soundOn = true;
+        let speedTier = 'normal';
+        let audioCtx = null;
+
+        let deck = [];
+        let trackWords = [];
+        let boardOptions = [];
+        let selectedUid = null;
+        let uidSeq = 1;
+        let roundXP = 0;
+        let matchedCount = 0;
+        let attemptsCount = 0;
+        let combo = 0;
+        let bestCombo = 0;
+        let hearts = MAX_HEARTS;
+        let spawnedCount = 0;
+        let roundStartIdx = 0;
+        let freezeLeft = 2;
+        let freezeUntil = 0;
+        let isPaused = false;
+        let isPlaying = false;
+        let rafId = null;
+        let lastFrame = 0;
+        let lastSpawn = 0;
+
+        function syncBanner() {
+            const hdr = document.getElementById('game-header');
+            const preview = document.getElementById('banner-preview');
+            if (typeof window.AndroidAdMob !== 'undefined') {
+                if (preview) preview.style.display = 'none';
+                const hdrH = hdr ? Math.round(hdr.getBoundingClientRect().height) : 58;
+                try { window.AndroidAdMob.showBannerAtTop(hdrH + 7); } catch(e){}
+            }
+        }
+
+        function maybeShow15MinInterstitial() {
+            try {
+                const key = 'sft_gaming_last_ad_at';
+                let lastAt = Number(localStorage.getItem(key) || '0');
+                const now = Date.now();
+                if (!lastAt) {
+                    localStorage.setItem(key, String(now));
+                    return;
+                }
+                if (now - lastAt >= AD_INTERVAL_MS) {
+                    localStorage.setItem(key, String(now));
+                    if (typeof window.AndroidAdMob !== 'undefined') {
+                        window.AndroidAdMob.showInterstitialWithCooldown();
+                    } else {
+                        showBrowserAdPreview();
+                    }
+                }
+            } catch(e){}
+        }
+
+        function showBrowserAdPreview() {
+            if (document.getElementById('sft-gaming-ad-preview')) return;
+            const ov = document.createElement('div');
+            ov.id = 'sft-gaming-ad-preview';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);display:flex;align-items:center;justify-content:center;padding:20px;';
+            ov.innerHTML = '<div style="max-width:340px;width:100%;background:#111827;border:1px solid #374151;border-radius:16px;padding:20px;text-align:center;color:#fff;"><div style="font-size:15px;font-weight:700;margin-bottom:8px;">এখানে ১৫ মিনিট পর পূর্ণ-স্ক্রিন AdMob অ্যাড দেখাবে</div><div style="font-size:12px;color:#94A3B8;margin-bottom:14px;">APK-তে Google AdMob চালু হলে প্রতি ১৫ মিনিট পর রাউন্ড শেষে আসল অ্যাড শো হবে।</div><button id="close-ad-prev" style="width:100%;padding:10px;border-radius:10px;background:#00F5D4;color:#0B0F19;font-weight:700;cursor:pointer;">বন্ধ করুন</button></div>';
+            document.body.appendChild(ov);
+            document.getElementById('close-ad-prev').onclick = () => ov.remove();
+        }
+
+        function playTone(type, notes, dur, vol = 0.16) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                notes.forEach(([f, t]) => osc.frequency.setValueAtTime(f, now + t));
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.008, now + dur);
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + dur);
+            } catch(e){}
+        }
+
+        function speakVoice(bn, en) {
+            if (!soundOn) return;
+            try {
+                if (window.AndroidTTS && typeof window.AndroidTTS.speak === 'function') {
+                    window.AndroidTTS.speak(bn, en, 1.05, 1.04);
+                } else if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const vs = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+                    const bnv = vs.find(v => (v.lang || '').toLowerCase().startsWith('bn'));
+                    const utt = new SpeechSynthesisUtterance(bnv ? bn : en);
+                    if (bnv) utt.voice = bnv;
+                    utt.lang = bnv ? bnv.lang : 'en-US';
+                    window.speechSynthesis.speak(utt);
+                }
+            } catch(e){}
+        }
+
+        function shuffle(arr) {
+            const a = [...arr];
+            for (let i = a.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [a[i], a[j]] = [a[j], a[i]];
+            }
+            return a;
+        }
+
+        function showSection(id) {
+            ['view-gate', 'view-menu', 'view-play', 'view-summary'].forEach(v => {
+                document.getElementById(v).classList.toggle('hidden', v !== id);
+            });
+        }
+
+        async function loadVocabPool() {
+            const collected = [];
+            const seenW = new Set();
+            const addPair = (w, m) => {
+                const word = String(w || '').trim();
+                const meaning = String(m || '').trim();
+                if (!word || !meaning || seenW.has(word)) return;
+                seenW.add(word);
+                collected.push({ id: collected.length + 1, word, meaning });
+            };
+            const toOrderedArray = (val) => {
+                if (!val) return [];
+                if (Array.isArray(val)) return val.filter(Boolean);
+                return Object.keys(val).map(k => ({ k, v: val[k] }))
+                    .sort((a, b) => {
+                        const na = Number(a.k), nb = Number(b.k);
+                        if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
+                        return 0;
+                    })
+                    .map(x => x.v)
+                    .filter(Boolean);
+            };
+            let remoteLoaded = false;
+            try {
+                let rawAdv = null;
+                const advSnap = await get(ref(db, 'settings/advancedLessons'));
+                if (advSnap.exists()) rawAdv = advSnap.val();
+                if (!rawAdv) {
+                    const sSnap = await get(ref(db, 'settings'));
+                    if (sSnap.exists() && sSnap.val() && sSnap.val().advancedLessons) {
+                        rawAdv = sSnap.val().advancedLessons;
+                    }
+                }
+                if (rawAdv) {
+                    const arr = toOrderedArray(rawAdv);
+                    arr.forEach(l => {
+                        const ws = toOrderedArray(l && l.words);
+                        ws.forEach(x => {
+                            if (!x) return;
+                            addPair(x.w || x.word || x.arabic, x.m || x.meaning || x.bn);
+                        });
+                    });
+                    if (collected.length > 0) remoteLoaded = true;
+                }
+            } catch(e){ console.error('AdvVocabLoadErr:', e); }
+            if (collected.length === 0) {
+                FALLBACK_VOCAB.forEach(x => addPair(x.word, x.meaning));
+            }
+            if (collected.length > 0) vocabPool = collected;
+            const infoEl = document.getElementById('menu-vocab-info');
+            if (infoEl) {
+                const curIdx = vocabPool.length > 0 ? ((Number(currentUser && currentUser.gamingWordIndex) || 0) % vocabPool.length) + 1 : 1;
+                infoEl.textContent = (remoteLoaded ? 'অ্যাডভান্স শব্দ কুইজ' : 'ডিফল্ট ভাণ্ডার') + ' থেকে মোট ' + vocabPool.length + 'টি শব্দ লোড হয়েছে • বর্তমান সিরিয়াল: #' + curIdx;
+            }
+        }
+
+        function getTargetWord() {
+            if (trackWords.length === 0) return null;
+            if (selectedUid !== null) {
+                const ex = trackWords.find(w => w.uid === selectedUid);
+                if (ex) return ex;
+            }
+            return trackWords.reduce((a, b) => (b.progress > a.progress ? b : a), trackWords[0]);
+        }
+
+        function refreshBoard() {
+            const active = [];
+            const seen = new Set();
+            trackWords.forEach(tw => {
+                if (!seen.has(tw.vocab.id)) {
+                    seen.add(tw.vocab.id);
+                    active.push(tw.vocab);
+                }
+            });
+            const need = Math.max(0, 6 - active.length);
+            const dist = shuffle(vocabPool.filter(v => !seen.has(v.id))).slice(0, need);
+            boardOptions = shuffle([...active, ...dist]).slice(0, 6);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = boardOptions.map(opt =>
+                `<button type="button" class="opt-btn" data-id="${opt.id}">${escapeText(opt.meaning)}</button>`
+            ).join('');
+            grid.querySelectorAll('.opt-btn').forEach(btn => {
+                btn.onclick = () => {
+                    const id = Number(btn.getAttribute('data-id'));
+                    const item = boardOptions.find(o => o.id === id);
+                    if (item) handleOptionTap(item, btn);
+                };
+            });
+        }
+
+        function escapeText(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        }
+
+        function renderTrackWords() {
+            const track = document.getElementById('track');
+            track.querySelectorAll('.word-chip').forEach(el => el.remove());
+            const target = getTargetWord();
+            document.getElementById('target-label').textContent = target ? target.vocab.word : '...';
+
+            trackWords.forEach(tw => {
+                const isT = target && target.uid === tw.uid;
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = 'word-chip' + (isT ? ' target' : '');
+                const leftPct = 86 - tw.progress * 76;
+                el.style.left = leftPct + '%';
+                el.style.transform = 'translate3d(-50%, -50%, 0)';
+                el.innerHTML = `<span>${escapeText(tw.vocab.word)}</span>` + (isT ? '<span class="tag">টার্গেট</span>' : '');
+                el.onclick = () => { selectedUid = tw.uid; renderTrackWords(); };
+                track.appendChild(el);
+            });
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-xp').textContent = '+' + roundXP + ' XP';
+            document.getElementById('hud-matched').textContent = matchedCount + '/' + ROUND_TOTAL + ' ম্যাচ';
+            const cEl = document.getElementById('hud-combo');
+            if (combo >= 2) { cEl.textContent = '🔥 ' + combo + 'x'; cEl.classList.remove('hidden'); }
+            else { cEl.classList.add('hidden'); }
+            document.getElementById('hud-hearts').textContent = '❤️'.repeat(hearts) + '🖤'.repeat(MAX_HEARTS - hearts);
+            document.getElementById('hud-spawned').textContent = 'শব্দ আসছে (' + spawnedCount + '/' + ROUND_TOTAL + ')';
+            const fBtn = document.getElementById('btn-freeze');
+            const fRem = Math.ceil((freezeUntil - performance.now()) / 1000);
+            if (fRem > 0) {
+                fBtn.textContent = '❄ ফ্রিজ ' + fRem + 's';
+                fBtn.disabled = true;
+            } else {
+                fBtn.textContent = '❄ ফ্রিজ (' + freezeLeft + ')';
+                fBtn.disabled = freezeLeft <= 0 || isPaused;
+            }
+        }
+
+        function setFeedback(text, color) {
+            const el = document.getElementById('feedback-msg');
+            el.textContent = text;
+            el.style.color = color;
+        }
+
+        function stopLoop() {
+            if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+        }
+
+        let pendingSaveXP = 0;
+        let pendingSerialIdx = null;
+        let saveChain = Promise.resolve();
+
+        function enqueueAccountSave(xpDelta, nextSerialIdx) {
+            if (!currentUser) return Promise.resolve();
+            if (xpDelta > 0) pendingSaveXP += xpDelta;
+            if (typeof nextSerialIdx === 'number' && !Number.isNaN(nextSerialIdx)) {
+                pendingSerialIdx = nextSerialIdx;
+                currentUser.gamingWordIndex = nextSerialIdx;
+            }
+            saveChain = saveChain.then(async () => {
+                const addXP = pendingSaveXP;
+                const serIdx = pendingSerialIdx;
+                if (addXP <= 0 && serIdx === null) return;
+                pendingSaveXP = 0;
+                pendingSerialIdx = null;
+                try {
+                    const userRef = ref(db, 'users/' + currentUser.id);
+                    const snap = await get(userRef);
+                    const remotePts = snap.exists()
+                        ? (Number(String((snap.val() || {}).points ?? 0).replace(/,/g, '').trim()) || 0)
+                        : (Number(currentUser.points) || 0);
+                    const nextPts = remotePts + addXP;
+                    currentUser.points = nextPts;
+                    try {
+                        const _cu = JSON.parse(sessionStorage.getItem('sft_cached_user') || 'null');
+                        if (_cu && _cu.id === currentUser.id) {
+                            _cu.points = nextPts;
+                            sessionStorage.setItem('sft_cached_user', JSON.stringify(_cu));
+                        }
+                    } catch(e){}
+                    const hdrXp = document.getElementById('hdr-xp');
+                    if (hdrXp) hdrXp.textContent = nextPts + ' XP';
+
+                    const patch = {};
+                    if (addXP > 0) patch.points = nextPts;
+                    if (serIdx !== null) patch.gamingWordIndex = serIdx;
+                    if (Object.keys(patch).length > 0) await update(userRef, patch);
+
+                    if (addXP > 0) {
+                        try {
+                            await update(ref(db, 'leaderboard/' + currentUser.id), {
+                                username: currentUser.username || currentUser.name || 'শিক্ষার্থী',
+                                avatar: currentUser.avatar || '',
+                                points: nextPts,
+                                completedCount: Array.isArray(currentUser.completedDays) ? currentUser.completedDays.length : 0,
+                                updatedAt: Date.now()
+                            });
+                        } catch(lbErr){}
+                    }
+                } catch(err) {
+                    pendingSaveXP += addXP;
+                    if (pendingSerialIdx === null && serIdx !== null) pendingSerialIdx = serIdx;
+                    console.error('GamingSaveErr:', err);
+                }
+            });
+            return saveChain;
+        }
+
+        async function finishRound(won) {
+            isPlaying = false;
+            stopLoop();
+
+            const consumed = Math.max(1, spawnedCount || matchedCount || 1);
+            const nextWordIdx = vocabPool.length > 0 ? ((roundStartIdx + consumed) % vocabPool.length) : 0;
+            await enqueueAccountSave(0, nextWordIdx);
+
+            const infoEl = document.getElementById('menu-vocab-info');
+            if (infoEl && vocabPool.length > 0) {
+                infoEl.textContent = 'অ্যাডভান্স শব্দ কুইজ থেকে মোট ' + vocabPool.length + 'টি শব্দ লোড হয়েছে • পরের সিরিয়াল: #' + (nextWordIdx + 1);
+            }
+
+            if (won && roundXP > 0) {
+                playTone('triangle', [[523.25,0],[659.25,0.09],[783.99,0.18],[1046.5,0.28]], 0.55, 0.2);
+                speakVoice('চমৎকার! রাউন্ড সম্পন্ন হয়েছে', 'Excellent! Round complete!');
+            }
+
+            const acc = attemptsCount > 0 ? Math.round((matchedCount / attemptsCount) * 100) : 100;
+            document.getElementById('sum-title').textContent = won ? 'চমৎকার! রাউন্ড সম্পন্ন' : 'রাউন্ড শেষ';
+            document.getElementById('sum-sub').textContent = roundXP > 0
+                ? ('মোট +' + roundXP + ' XP আপনার মূল অ্যাকাউন্টে যোগ হয়েছে' + (won ? '।' : ' (পরের রাউন্ড পরের সিরিয়াল থেকে শুরু হবে)।'))
+                : 'পরের রাউন্ড আবার পরের সিরিয়াল থেকে শুরু হবে!';
+            document.getElementById('sum-matched').textContent = matchedCount + '/' + ROUND_TOTAL;
+            document.getElementById('sum-acc').textContent = acc + '%';
+            document.getElementById('sum-combo').textContent = bestCombo + 'x';
+            showSection('view-summary');
+            maybeShow15MinInterstitial();
+        }
+
+        function handleOptionTap(chosen, btnEl) {
+            if (!isPlaying || isPaused) return;
+            const target = getTargetWord();
+            if (!target) return;
+            attemptsCount++;
+
+            const matched = chosen.id === target.vocab.id
+                ? target
+                : trackWords.find(w => w.vocab.id === chosen.id);
+
+            if (matched) {
+                combo++;
+                bestCombo = Math.max(bestCombo, combo);
+                const gained = 3;
+                const liveNextIdx = vocabPool.length > 0 ? ((roundStartIdx + Math.max(1, spawnedCount)) % vocabPool.length) : 0;
+                enqueueAccountSave(gained, liveNextIdx);
+                roundXP += gained;
+                matchedCount++;
+                btnEl.classList.add('hit');
+                setFeedback('+' + gained + ' XP ম্যাচ হয়েছে!', 'var(--green)');
+                const b = Math.min(920, 523.25 + combo * 38);
+                playTone('triangle', [[b, 0], [b * 1.25, 0.07]], 0.2, 0.18);
+
+                trackWords = trackWords.filter(w => w.uid !== matched.uid);
+                selectedUid = null;
+                if (trackWords.length === 0 && deck.length > 0) {
+                    const nxt = deck.shift();
+                    trackWords.push({ uid: uidSeq++, vocab: nxt, progress: 0.05 });
+                    spawnedCount++;
+                    lastSpawn = performance.now();
+                }
+
+                if (trackWords.length === 0 && deck.length === 0) {
+                    updateHUD();
+                    finishRound(true);
+                    return;
+                }
+                refreshBoard();
+                renderTrackWords();
+                updateHUD();
+            } else {
+                hearts = Math.max(0, hearts - 1);
+                combo = 0;
+                btnEl.classList.add('err');
+                setTimeout(() => btnEl.classList.remove('err'), 220);
+                setFeedback('ভুল অর্থ! ১টি লাইফ কমেছে', 'var(--pink)');
+                playTone('sawtooth', [[210,0],[150,0.13]], 0.28, 0.16);
+                updateHUD();
+                if (hearts <= 0) {
+                    trackWords = [];
+                    finishRound(false);
+                }
+            }
+        }
+
+        function startRound() {
+            stopLoop();
+            if (!localStorage.getItem('sft_gaming_last_ad_at')) {
+                try { localStorage.setItem('sft_gaming_last_ad_at', String(Date.now())); } catch(e){}
+            }
+            const poolLen = vocabPool.length;
+            const startCursor = poolLen > 0 ? ((Number(currentUser && currentUser.gamingWordIndex) || 0) % poolLen) : 0;
+            roundStartIdx = startCursor;
+            deck = [];
+            for (let i = 0; i < ROUND_TOTAL && poolLen > 0; i++) {
+                deck.push(vocabPool[(startCursor + i) % poolLen]);
+            }
+            trackWords = [];
+            uidSeq = 1;
+            roundXP = 0;
+            matchedCount = 0;
+            attemptsCount = 0;
+            combo = 0;
+            bestCombo = 0;
+            hearts = MAX_HEARTS;
+            spawnedCount = 0;
+            freezeLeft = 2;
+            freezeUntil = 0;
+            isPaused = false;
+            selectedUid = null;
+            document.getElementById('pause-overlay').classList.add('hidden');
+            document.getElementById('btn-pause').textContent = 'বিরতি';
+            setFeedback('', '');
+
+            const first = deck.shift();
+            if (first) {
+                trackWords.push({ uid: uidSeq++, vocab: first, progress: 0.12 });
+                spawnedCount = 1;
+                selectedUid = trackWords[0].uid;
+            }
+
+            refreshBoard();
+            renderTrackWords();
+            updateHUD();
+            showSection('view-play');
+
+            isPlaying = true;
+            lastFrame = performance.now();
+            lastSpawn = lastFrame;
+            rafId = requestAnimationFrame(loop);
+        }
+
+        function loop(now) {
+            if (!isPlaying || isPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+            lastFrame = now;
+            const cfg = SPEED_CFG[speedTier];
+            const frozen = now < freezeUntil;
+            let dirtyBoard = false;
+
+            if (!frozen) {
+                trackWords.forEach(w => { w.progress += cfg.rate * dt; });
+                const missed = trackWords.filter(w => w.progress >= 1);
+                if (missed.length > 0) {
+                    trackWords = trackWords.filter(w => w.progress < 1);
+                    dirtyBoard = true;
+                    hearts = Math.max(0, hearts - missed.length);
+                    combo = 0;
+                    attemptsCount += missed.length;
+                    playTone('sawtooth', [[210,0],[150,0.13]], 0.28, 0.16);
+                    setFeedback('সীমা পেরিয়েছে: ' + missed[0].vocab.word, 'var(--pink)');
+                    if (hearts <= 0) {
+                        trackWords = [];
+                        updateHUD();
+                        finishRound(false);
+                        return;
+                    }
+                }
+
+                const minP = trackWords.reduce((m, w) => Math.min(m, w.progress), 1);
+                if (deck.length > 0 && trackWords.length < 3 && (trackWords.length === 0 || (minP > 0.34 && now - lastSpawn >= cfg.spawnMs))) {
+                    const nxt = deck.shift();
+                    trackWords.push({ uid: uidSeq++, vocab: nxt, progress: 0 });
+                    spawnedCount++;
+                    lastSpawn = now;
+                    dirtyBoard = true;
+                }
+            }
+
+            if (trackWords.length === 0 && deck.length === 0) {
+                finishRound(true);
+                return;
+            }
+
+            if (dirtyBoard) refreshBoard();
+            renderTrackWords();
+            updateHUD();
+            rafId = requestAnimationFrame(loop);
+        }
+
+        // UI Event Bindings
+        document.querySelectorAll('.speed-btn').forEach(b => {
+            b.onclick = () => {
+                document.querySelectorAll('.speed-btn').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                speedTier = b.getAttribute('data-speed') || 'normal';
+            };
+        });
+        document.getElementById('btn-start-game').onclick = startRound;
+        document.getElementById('btn-play-again').onclick = startRound;
+        document.getElementById('btn-sound').onclick = () => {
+            soundOn = !soundOn;
+            document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+        };
+        document.getElementById('btn-freeze').onclick = () => {
+            if (!isPlaying || isPaused || freezeLeft <= 0 || performance.now() < freezeUntil) return;
+            freezeUntil = performance.now() + 5000;
+            freezeLeft--;
+            setFeedback('৫ সেকেন্ডের জন্য শব্দ থামানো হয়েছে', 'var(--blue)');
+            playTone('sine', [[660,0],[880,0.09],[1046.5,0.18]], 0.3, 0.15);
+            updateHUD();
+        };
+        document.getElementById('btn-pause').onclick = () => {
+            if (!isPlaying) return;
+            isPaused = !isPaused;
+            document.getElementById('pause-overlay').classList.toggle('hidden', !isPaused);
+            document.getElementById('btn-pause').textContent = isPaused ? 'চালান' : 'বিরতি';
+            updateHUD();
+            if (!isPaused) {
+                lastFrame = performance.now();
+                rafId = requestAnimationFrame(loop);
+            }
+        };
+        const goRoutine = async () => {
+            isPlaying = false;
+            stopLoop();
+            if (spawnedCount > 0 && vocabPool.length > 0) {
+                const nextIdx = (roundStartIdx + spawnedCount) % vocabPool.length;
+                await enqueueAccountSave(0, nextIdx);
+            } else {
+                await saveChain;
+            }
+            try { sessionStorage.setItem('sft_return_page', 'routine'); sessionStorage.setItem('sft_scroll_gaming_until', String(Date.now() + 3000)); } catch(e){}
+            window.location.href = 'index.html#routine';
+        };
+        document.getElementById('btn-quit').onclick = async () => {
+            isPlaying = false;
+            stopLoop();
+            if (spawnedCount > 0 && vocabPool.length > 0) {
+                const nextIdx = (roundStartIdx + spawnedCount) % vocabPool.length;
+                await enqueueAccountSave(0, nextIdx);
+            } else {
+                await saveChain;
+            }
+            roundXP = 0;
+            showSection('view-menu');
+        };
+        document.getElementById('btn-go-back').onclick = goRoutine;
+        document.getElementById('btn-summary-back').onclick = goRoutine;
+        const gateBackBtn = document.getElementById('gate-back-btn');
+        if (gateBackBtn) gateBackBtn.onclick = goRoutine;
+        document.getElementById('gate-back-btn').onclick = goRoutine;
+
+        syncBanner();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                document.getElementById('gate-msg').textContent = 'গেম খেলতে অনুগ্রহ করে প্রথমে অ্যাপে লগইন করুন।';
+                document.getElementById('gate-back-btn').classList.remove('hidden');
+                return;
+            }
+            try {
+                const snap = await get(ref(db, 'users/' + user.uid));
+                if (!snap.exists()) {
+                    document.getElementById('gate-msg').textContent = 'ইউজার প্রোফাইল পাওয়া যায়নি।';
+                    document.getElementById('gate-back-btn').classList.remove('hidden');
+                    return;
+                }
+                const data = snap.val();
+                const cleanPts = Number(String(data.points ?? 0).replace(/,/g, '').trim()) || 0;
+                currentUser = { id: user.uid, ...data, points: cleanPts };
+                document.getElementById('hdr-xp').textContent = currentUser.points + ' XP';
+
+                const unlocked = currentUser.points >= 30000;
+                if (!unlocked) {
+                    document.getElementById('gate-msg').textContent = `এই গেমটি আনলক করতে কমপক্ষে ৩০,০০০ XP প্রয়োজন (আপনার বর্তমান XP: ${currentUser.points})।`;
+                    document.getElementById('gate-back-btn').classList.remove('hidden');
+                    return;
+                }
+
+                await loadVocabPool();
+                showSection('view-menu');
+            } catch (e) {
+                document.getElementById('gate-msg').textContent = 'ডেটা লোড করতে সমস্যা হয়েছে, আবার চেষ্টা করুন।';
+                document.getElementById('gate-back-btn').classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
