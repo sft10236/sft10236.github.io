@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn" class="dark">
 <head>
@@ -99,7 +98,7 @@
         
         <div id="sft-sticky-banner-space" style="display:none;position:relative;width:100%;height:64px;background:#0B0F19;border-bottom:1px solid rgba(55,65,81,0.45);align-items:center;justify-content:center;padding:7px 8px;box-sizing:border-box;">
         <div id="sft-banner-preview-box" style="width:320px;max-width:100%;height:50px;border-radius:8px;border:1px dashed rgba(148,163,184,0.35);background:rgba(30,41,59,0.55);color:#94a3b8;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;letter-spacing:0.2px;">
-            AdMob Banner Space (320×50 Test)
+            বিজ্ঞাপন লোড হচ্ছে...
         </div>
     </div>
     </header>
@@ -1715,68 +1714,134 @@ let homeBottomButtons = (() => { try { const c = localStorage.getItem('sft_home_
             bannerPages: ['routine', 'lesson', 'leaderboard', 'certificate', 'adv-word-quiz', 'adv-sentence-quiz'],
             lastInterstitialAt: 0,
             cooldownMs: 60000,
+            bannerLastLoadedAt: 0,
+            bannerCount: 0,
+            bannerMinRefreshMs: 180000,
+            bannerMaxRefresh: 8,
+            nativeLoaded: false,
+            countdownTimer: null,
+            renderAdsterraBanner(force) {
+                const preview = document.getElementById('sft-banner-preview-box');
+                if (!preview) return;
+                const now = Date.now();
+                if (this.bannerCount > 0 && !force) {
+                    if (this.bannerCount >= this.bannerMaxRefresh) return;
+                    if (now - this.bannerLastLoadedAt < this.bannerMinRefreshMs) return;
+                }
+                if (document.visibilityState === 'hidden' && this.bannerCount > 0) return;
+                this.bannerLastLoadedAt = now;
+                this.bannerCount++;
+                try {
+                    preview.style.border = '0';
+                    preview.style.background = 'transparent';
+                    preview.innerHTML = '';
+                    const f = document.createElement('iframe');
+                    f.width = '320';
+                    f.height = '50';
+                    f.frameBorder = '0';
+                    f.scrolling = 'no';
+                    f.style.cssText = 'border:0;width:320px;height:50px;max-width:100%;overflow:hidden;display:block;';
+                    preview.appendChild(f);
+                    const d = f.contentWindow && f.contentWindow.document;
+                    if (!d) return;
+                    const s = '<scr' + 'ipt>', e = '</scr' + 'ipt>';
+                    d.open();
+                    d.write('<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center;align-items:center;">'
+                        + s + "atOptions={'key':'e39483bf3c9f8ea5742ce10dbf68e0a8','format':'iframe','height':50,'width':320,'params':{}};" + e
+                        + s.replace('>', ' data-cfasync="false" src="https://bauval.org/22/e39483bf3c9f8ea5742ce10dbf68e0a8">') + e
+                        + '</body></html>');
+                    d.close();
+                } catch (err) {}
+            },
             syncPageBanner(pageId) {
                 const space = document.getElementById('sft-sticky-banner-space');
                 const preview = document.getElementById('sft-banner-preview-box');
-                const hdr = document.getElementById('header-top-row') || document.querySelector('header');
                 const show = this.bannerPages.includes(pageId);
                 if (space) {
-                    const hdrH = hdr ? Math.round(hdr.getBoundingClientRect().height) : 60;
                     space.style.display = show ? 'flex' : 'none';
                     if (preview) {
-                        preview.style.display = (typeof window.AndroidAdMob !== 'undefined') ? 'none' : 'flex';
+                        preview.style.display = show ? 'flex' : 'none';
                     }
                 }
-                if (typeof window.AndroidAdMob !== 'undefined') {
-                    try {
-                        if (show) {
-                            const hdrH = hdr ? Math.round(hdr.getBoundingClientRect().height) : 60;
-                            window.AndroidAdMob.showBannerAtTop(hdrH + 7);
-                        } else {
-                            window.AndroidAdMob.hideBanner();
-                        }
-                    } catch (e) {}
+                if (show) {
+                    this.renderAdsterraBanner(this.bannerCount === 0);
                 }
             },
             onLessonCompleted() {
                 const now = Date.now();
                 if (now - this.lastInterstitialAt < this.cooldownMs) return;
                 this.lastInterstitialAt = now;
-                if (typeof window.AndroidAdMob !== 'undefined') {
-                    try { window.AndroidAdMob.showInterstitialWithCooldown(); } catch (e) {}
-                } else {
-                    this.showBrowserInterstitialPreview();
-                }
+                this.showBrowserInterstitialPreview();
             },
             onAdvancedBatchCompleted() {
                 const now = Date.now();
                 if (now - this.lastInterstitialAt < this.cooldownMs) return;
                 this.lastInterstitialAt = now;
-                if (typeof window.AndroidAdMob !== 'undefined') {
-                    try { window.AndroidAdMob.showInterstitialWithCooldown(); } catch (e) {}
-                } else {
-                    this.showBrowserInterstitialPreview();
-                }
+                this.showBrowserInterstitialPreview();
             },
             showBrowserInterstitialPreview() {
                 let ov = document.getElementById('sft-browser-ad-preview');
                 if (!ov) {
                     ov = document.createElement('div');
                     ov.id = 'sft-browser-ad-preview';
-                    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(2,6,23,0.92);display:flex;align-items:center;justify-content:center;padding:20px;';
-                    ov.innerHTML = '<div style="width:100%;max-width:340px;background:#111827;border:1px solid rgba(56,189,248,0.4);border-radius:18px;padding:20px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.6);">'
-                        + '<div style="font-size:11px;font-weight:700;color:#38bdf8;letter-spacing:0.6px;margin-bottom:8px;">ADMOB TEST INTERSTITIAL (BROWSER PREVIEW)</div>'
-                        + '<div style="font-size:16px;font-weight:700;margin-bottom:8px;">এখানে পূর্ণ-স্ক্রিন AdMob অ্যাড দেখাবে</div>'
-                        + '<div style="font-size:12px;color:#94a3b8;line-height:1.5;margin-bottom:16px;">ব্রাউজারে আসল AdMob SDK চলে না। Android APK বিল্ড করে ফোনে চালালে এখানে Google-এর আসল টেস্ট অ্যাড পপ-আপ হবে (৬০ সেকেন্ড কুলডাউনসহ)।</div>'
-                        + '<button type="button" id="sft-close-ad-preview" style="width:100%;padding:10px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#00F5D4,#00B4D8);color:#06121f;font-weight:800;font-size:13px;cursor:pointer;">✕ বন্ধ করুন</button>'
+                    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,6,23,0.88);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+                    ov.innerHTML = '<div style="width:100%;max-width:380px;background:#111827;border:1px solid rgba(56,189,248,0.35);border-radius:18px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.65);color:#f8fafc;">'
+                        + '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#0f172a;border-bottom:1px solid rgba(148,163,184,0.18);">'
+                        + '<span style="font-size:12px;color:#94a3b8;font-weight:700;">বিজ্ঞাপন</span>'
+                        + '<button type="button" id="sft-close-ad-preview" disabled style="padding:6px 12px;border-radius:10px;border:1px solid rgba(148,163,184,0.3);background:#1e293b;color:#94a3b8;font-weight:700;font-size:12px;cursor:not-allowed;">৫ সেকেন্ড...</button>'
+                        + '</div>'
+                        + '<div id="sft-native-ad-body" style="padding:12px;min-height:140px;max-height:72vh;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;">'
+                        + '<div id="container-da71422fc2a3d6bfeeed04ed56029424" style="width:100%;"></div>'
+                        + '</div>'
                         + '</div>';
                     document.body.appendChild(ov);
-                    ov.querySelector('#sft-close-ad-preview').onclick = () => { ov.style.display = 'none'; };
                 }
                 ov.style.display = 'flex';
+                if (!this.nativeLoaded) {
+                    this.nativeLoaded = true;
+                    const body = ov.querySelector('#sft-native-ad-body');
+                    const sc = document.createElement('script');
+                    sc.async = true;
+                    sc.setAttribute('fetchpriority', 'high');
+                    sc.setAttribute('data-cfasync', 'false');
+                    sc.src = 'https://bauval.org/21/da71422fc2a3d6bfeeed04ed56029424';
+                    body.appendChild(sc);
+                }
+                const btn = ov.querySelector('#sft-close-ad-preview');
+                if (this.countdownTimer) clearInterval(this.countdownTimer);
+                let sec = 5;
+                const toBn = n => String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+                const updateBtn = () => {
+                    if (sec > 0) {
+                        btn.disabled = true;
+                        btn.textContent = toBn(sec) + ' সেকেন্ড...';
+                        btn.style.background = '#1e293b';
+                        btn.style.color = '#94a3b8';
+                        btn.style.cursor = 'not-allowed';
+                    } else {
+                        btn.disabled = false;
+                        btn.textContent = '✕ বন্ধ করুন';
+                        btn.style.background = 'linear-gradient(135deg,#00F5D4,#00B4D8)';
+                        btn.style.color = '#06121f';
+                        btn.style.cursor = 'pointer';
+                    }
+                };
+                updateBtn();
+                this.countdownTimer = setInterval(() => {
+                    sec--;
+                    updateBtn();
+                    if (sec <= 0) {
+                        clearInterval(this.countdownTimer);
+                        this.countdownTimer = null;
+                    }
+                }, 1000);
+                btn.onclick = () => {
+                    if (btn.disabled) return;
+                    if (this.countdownTimer) { clearInterval(this.countdownTimer); this.countdownTimer = null; }
+                    ov.style.display = 'none';
+                };
             }
         };
-
         function navigateTo(pageId, dayNum = 1, skipHistory = false) {
             if (typeof clearAdvQuizTimer === 'function') clearAdvQuizTimer();
             if (!VALID_PAGES.includes(pageId)) pageId = 'home';
